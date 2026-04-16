@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Counter</title>
+</head>
+
+<body>
+
+    <h1>How many times you can click in 1 minute?</h1>
+
+    <h2>Time Left: <span id="timer">60</span> seconds</h2>
+
+    <h1 id="noofclick">0</h1>
+
+    <button id="btnAdd" onclick="showaddofclick()">Click me!</button>
+    <button id="btnRem" onclick="showremoveofclick()">Don't Click me</button>
+    <button id="reset" onclick="resetclick()">Reset & Start Again</button>
+
+    <script>
+
+        let timeLeft = 60;
+        let timerId = null;
+
+        function startTimer() {
+            if (timerId !== null) return;
+
+            timerId = setInterval(() => {
+                timeLeft -= 1;
+                document.getElementById("timer").textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    document.getElementById("timer").textContent = "Time's Up!";
+                    document.getElementById("timer").classList.add("out-of-time");
+
+                    document.getElementById("btnAdd").disabled = true;
+                    document.getElementById("btnRem").disabled = true;
+                }
+            }, 1000);
+        }
+
+
+        function showaddofclick() {
+            startTimer();
+            const display = document.getElementById("noofclick");
+
+            let count = parseInt(display.textContent);
+
+            count += 1;
+
+            display.textContent = count;
+        }
+
+        function showremoveofclick() {
+            startTimer();
+            const display = document.getElementById("noofclick");
+
+            let count = parseInt(display.textContent);
+
+            if (count > 0) {
+                count -= 1;
+            }
+
+            display.textContent = count;
+        }
+
+        function resetclick() {
+            clearInterval(timerId);
+            timerId = null;
+            timeLeft = 60;
+            document.getElementById("noofclick").textContent = 0;
+            document.getElementById("btnAdd").disabled = false;
+            document.getElementById("btnRem").disabled = false;
+        }
+    </script>
+
+</body>
+
+</html>

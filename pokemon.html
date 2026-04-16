@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Finder</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #e3f2fd;
+            padding: 20px;
+        }
+
+        #pokemon-container {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            background: white;
+        }
+
+        .poke-card:hover {
+            transform: scale(1.05);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 20px;
+            border: 2px solid #2196f3;
+            outline: none;
+            width: 200px;
+        }
+
+        button#findPoke {
+            padding: 10px 20px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button#findPoke:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>My Pokemon Finder</h1>
+
+    <input type="text" id="pokemonname" placeholder="Type Pokemon Name">
+    <button id="findPoke">Search</button>
+    <div id="pokemon-container"></div>
+
+    <script>
+        const pokeContainer = document.getElementById("pokemon-container");
+        const fetchBtn = document.getElementById("findPoke");
+        const inputField = document.getElementById("pokemonname");
+
+        fetchBtn.addEventListener("click", () => {
+            const name = inputField.value.toLowerCase();
+
+            // ถึงเวลา delivery man ออกเดินทาง 
+            fetch("https://pokeapi.co/api/v2/pokemon/" + name)
+                .then(res => res.json())
+                .then(data => {
+
+                    // สร้างการ์ดโปเกมอน(ขี้เกียจแต่งแล้วอะ)
+                    const myHtml = `
+                    <div style="border: 1px solid black; margin: 5px; padding: 10px; display: inline-block;">
+                        <button onclick="this.parentElement.remove()">X</button>
+                        <h3>${data.name}</h3>
+                        <img src="${data.sprites.front_default}">
+                    </div>
+                `;
+
+                    // += คือแปะเพิ่มเข้าไปในกระดาน
+                    pokeContainer.innerHTML += myHtml;
+                })
+
+                .catch(err => alert("Can't Find the Pokemon"));
+        });
+    </script>
+</body>
+
+</html>
