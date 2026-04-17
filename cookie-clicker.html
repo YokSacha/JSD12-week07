@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker</title>
+    <style>
+        body {
+            font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+            background-color: #ffefba;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .game-card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 5px solid #fbc02d;
+            max-width: 400px;
+        }
+
+        h1#noofclick {
+            font-size: 80px;
+            margin: 10px 0;
+            color: #d32f2f;
+            text-shadow: 2px 2px #ffcdd2;
+        }
+
+        h2 {
+            color: #f57c00;
+        }
+
+        h4 {
+            color: #7b1fa2;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #btnAdd {
+            background-color: #4caf50;
+            color: white;
+            box-shadow: 0 5px #388e3c;
+        }
+
+        #btnDown {
+            background-color: #f44336;
+            color: white;
+            box-shadow: 0 5px #d32f2f;
+        }
+
+        #btnReset {
+            background-color: #2196f3;
+            color: white;
+            box-shadow: 0 5px #1976d2;
+        }
+
+        #btnTimeadd {
+            background-color: #9c27b0;
+            color: white;
+            box-shadow: 0 5px #7b1fa2;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            background-color: #bdbdbd !important;
+            box-shadow: none !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game-card">
+        <h1>Click Challenge!</h1>
+        <p id="cheer-msg" style="height: 20px; font-weight: bold; color: #d32f2f;"></p>
+
+        <h2>Time Left: <span id="timer">120</span>s</h2>
+        <h4>Speed: <span id="clickpersec">0</span> clicks per sec</h4>
+        <h1 id="noofclick">0</h1>
+
+        <button id="btnAdd">🍪</button>
+        <button id="btnDown">🌚</button>
+        <button id="btnReset">🔄</button>
+        <button id="btnTimeadd">Want More Time? (Cost 10)</button>
+
+        <button id="btnAutoclick"
+            style="display: none; background-color: gold; box-shadow: 0 5px #b8860b; width: 100%; margin-top: 10px;">
+            🤖 Buy Auto Clicker (Cost 50)
+        </button>
+    </div>
+
+    <script>
+        let timeLeft = 120;
+        let timerId = null;
+        let autoClickId = null;
+
+        const display = document.getElementById("noofclick");
+        const timerDisplay = document.getElementById("timer");
+        const speedDisplay = document.getElementById("clickpersec");
+        const autoBtn = document.getElementById("btnAutoclick");
+        const cheerDisplay = document.getElementById("cheer-msg");
+
+        function startCountdown() {
+            if (timerId !== null) return;
+            timerId = setInterval(() => {
+                timeLeft -= 1;
+                timerDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 30 && timeLeft > 10) {
+                    cheerDisplay.textContent = "Almost there! Fighting!";
+                }
+                else if (timeLeft <= 10 && timeLeft > 0) {
+                    cheerDisplay.textContent = "Don't forget to buy more time!";
+                }
+                else if (timeLeft <= 0) {
+                    cheerDisplay.textContent = "Game Over!";
+                    stopGame();
+                } else {
+                    cheerDisplay.textContent = "";
+                }
+            }, 1000);
+        }
+
+        function stopGame() {
+            clearInterval(timerId);
+            clearInterval(autoClickId);
+            timerId = null;
+            timerDisplay.textContent = "Time's Up!";
+            document.querySelectorAll("button:not(#btnReset)").forEach(btn => btn.disabled = true);
+
+            const finalSpeed = parseFloat(speedDisplay.textContent);
+
+            if (finalSpeed < 1.5) {
+                alert("You are a Snail King! 🐌");
+            } else {
+                alert("You are God Of Speed! ⚡");
+            }
+        }
+
+        function updateGame(currentCount) {
+            display.textContent = currentCount;
+
+            let timePassed = 120 - timeLeft;
+            if (timePassed > 0) {
+                speedDisplay.textContent = (currentCount / timePassed).toFixed(2);
+            }
+
+            if (currentCount >= 50) {
+                autoBtn.style.display = "inline-block";
+            }
+        }
+
+        document.getElementById("btnAdd").addEventListener("click", () => {
+            startCountdown();
+            let count = parseInt(display.textContent) + 1;
+            updateGame(count);
+        });
+
+
+        document.getElementById("btnDown").addEventListener("click", () => {
+            let count = parseInt(display.textContent);
+            if (count > 0) {
+                count -= 1;
+                updateGame(count);
+            }
+        });
+
+
+        document.getElementById("btnTimeadd").addEventListener("click", () => {
+            let count = parseInt(display.textContent);
+            if (count >= 10) {
+                count -= 10;
+                timeLeft += 10;
+                timerDisplay.textContent = timeLeft;
+                updateGame(count);
+            } else {
+                alert("You need 10 clicks to buy time.");
+            }
+        });
+
+
+        autoBtn.addEventListener("click", () => {
+            let count = parseInt(display.textContent);
+            if (count >= 50) {
+                count -= 50;
+                updateGame(count);
+                autoBtn.disabled = false;
+                autoBtn.textContent = "🤖 Auto Clicker Active!";
+
+                autoClickId = setInterval(() => {
+                    document.getElementById("btnAdd").click();
+                }, 1000);
+            }
+        });
+
+        document.getElementById("btnReset").addEventListener("click", () => {
+            clearInterval(timerId);
+            clearInterval(autoClickId);
+            timerId = null;
+            autoClickId = null;
+            timeLeft = 120;
+            timerDisplay.textContent = timeLeft;
+            display.textContent = "0";
+            speedDisplay.textContent = "0";
+            autoBtn.style.display = "none";
+            autoBtn.disabled = false;
+            autoBtn.textContent = "🤖 Buy Auto Clicker (Cost 50)";
+            document.querySelectorAll("button").forEach(btn => btn.disabled = false);
+        });
+
+    </script>
+</body>
+
+</html>
+
+
+<!-- Previous Version without Eventlistener (TT 0 TT)
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker</title>
+
+    <style>
+        body {
+            font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+            background-color: #ffefba;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 5px solid #fbc02d;
+            max-width: 400px;
+        }
+
+        h1#noofclick {
+            font-size: 80px;
+            margin: 10px 0;
+            color: #d32f2f;
+            text-shadow: 2px 2px #ffcdd2;
+        }
+
+        h2 {
+            color: #f57c00;
+        }
+
+        h4 {
+            color: #7b1fa2;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #btnAdd {
+            background-color: #4caf50;
+            color: white;
+            box-shadow: 0 5px #388e3c;
+        }
+
+        #btnDown {
+            background-color: #f44336;
+            color: white;
+            box-shadow: 0 5px #d32f2f;
+        }
+
+        #btnReset {
+            background-color: #2196f3;
+            color: white;
+            box-shadow: 0 5px #1976d2;
+        }
+
+        #btnTimeadd {
+            background-color: #9c27b0;
+            color: white;
+            box-shadow: 0 5px #7b1fa2;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            background-color: #bdbdbd !important;
+            box-shadow: none !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>How many times you can click in 2 minutes?</h1>
+
+    <h2>Time Left: <span id="timer"> 120 </span> seconds</h2>
+
+    <h4>Speed: <span id="clickpersec">0</span> per second</h4>
+
+    <h1 id="noofclick">0</h1>
+
+    <button id="btnAdd" onclick="showaddofclick()">🍪</button>
+    <button id="btnDown" onclick="showdownofclick()">🌚</button>
+    <button id="btnReset" onclick="resetClick()">🔄</button>
+
+    <button id="btnTimeadd" onclick="addTime()">Want More Time?</button>
+    <button id="btnAutoclick" onclick="buyAutoclick() " style="display: none; background-color: gold;">Buy Auto Clicker
+        with 50 clicks?</button>
+    <script>
+
+        let timeLeft = 120;
+        let timerId = null;
+
+        function startCountdown() {
+            if (timerId !== null) return;
+
+            timerId = setInterval(() => {
+                timeLeft -= 1;
+                document.getElementById("timer").textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+
+                    document.getElementById("timer").textContent = "Time's Up!"
+
+                    document.getElementById("btnAdd").disabled = true;
+                    document.getElementById("btnDown").disabled = true;
+                    document.getElementById("btnTimeadd").disabled = true;
+                }
+            }, 1000)
+        }
+
+        function showaddofclick() {
+            startCountdown();
+
+            const display = document.getElementById("noofclick");
+
+            let count = parseInt(display.textContent);
+
+            count += 1;
+
+            display.textContent = count;
+
+            calculateClick(count);
+        }
+
+        function showdownofclick() {
+            const display = document.getElementById("noofclick");
+
+            let count = parseInt(display.textContent);
+
+            if (count > 0) {
+                count -= 1;
+
+                display.textContent = count;
+
+
+                calculateClick(count);
+            }
+        }
+
+        function resetClick() {
+            clearInterval(timerId);
+            timerId = null;
+            timeLeft = 120;
+
+            document.getElementById("timer").textContent = timeLeft;
+            document.getElementById("noofclick").textContent = 0;
+            document.getElementById("clickpersec").textContent = 0;
+
+            document.getElementById("btnAdd").disabled = false;
+            document.getElementById("btnDown").disabled = false;
+            document.getElementById("btnTimeadd").disabled = false;
+        }
+
+        function calculateClick(currentCount) {
+            const calClick = document.getElementById("clickpersec");
+
+            let timepass = 120 - timeLeft;
+
+            if (timepass > 0) {
+                let Speed = currentCount / timepass;
+
+                calClick.textContent = Speed.toFixed(2);
+            }
+        }
+
+        function addTime() {
+            startCountdown();
+
+            const display = document.getElementById("noofclick");
+            let count = parseInt(display.textContent);
+
+            if (count >= 10) {
+                count -= 10;
+                timeLeft += 10;
+                display.textContent = count;
+            } else {
+                alert("No Clicks Left!");
+            }
+
+            document.getElementById("timer").textContent = timeLeft;
+        }
+
+        function autoclickBtn(count) {
+            const autoBtn = document.getElementById("btnAutoclick");
+
+            if (count >= 50) {
+                autoBtn.style.display = "inline-block";
+            }
+        }
+
+        function buyAutoclick({
+            const display = document.getElementById("noofclick");
+
+            let count = parseInt(display.textContent);
+
+            if (count >= 50) {
+            count -= 50;
+            display.textContent = count;
+
+            setInterval(() => {
+                showaddofclick();
+            }, 1000)
+        } else {
+            alert("Not Enough Click!")
+        }
+        })
+
+    </script>
+
+</body>
+
+</html>
+-->
